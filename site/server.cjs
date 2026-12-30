@@ -1,5 +1,8 @@
 const fs=require('node:fs'),http=require('node:http'),path=require('node:path')
 const {setTimeout:wait}=require('node:timers/promises')
+for(const k of ['XAI_API_KEY','STREAM_ADMIN','XAI_MODEL','AUTO_LIVE']){
+ if(process.env[k])process.env[k]=process.env[k].trim().replace(/\\+$/,'').trim()
+}
 const chapters=require('./topics.json')
 const files={'/banner.png':'banner.png','/':'index.html','/studio.js':'studio.js','/hero.png':'hero.png','/Studio.glb':'Studio.glb','/operator':'operator.html'}
 const types={html:'text/html; charset=utf-8',js:'application/javascript',png:'image/png',glb:'model/gltf-binary'}
@@ -10,7 +13,7 @@ function stop(s,status){
  s.abort.abort();s.status=status;s.queue=[]
 }
 async function api(s,endpoint,payload){
- const result=await fetch('https://api.grok.com/v1/'+endpoint,{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+process.env.XAI_API_KEY,'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.any([s.abort.signal,AbortSignal.timeout(35000)])})
+ s.phase=endpoint;const result=await fetch('https://api.grok.com/v1/'+endpoint,{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+process.env.XAI_API_KEY,'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.any([s.abort.signal,AbortSignal.timeout(endpoint==='tts'?30000:90000)])})
  if(!result.ok)throw Error('Grok HTTP '+result.status)
  return result
 }
@@ -32,15 +35,32 @@ async function voice(s,text,role){
 }
 async function produce(s){
  let round=[],errors=0
+ const opening=s.history.length?[]:require('./demo.json')
+ for(const [i,text] of opening.entries()){
+  const role=i%2
+  const wav=fs.readFileSync(path.join(__dirname,'demo','line'+i+'.wav'))
+  const rate=wav.readUInt32LE(24)*(role?.96:.73)/24000
+  const raw=wav.subarray(wav.indexOf('data')+8)
+  const audio=Buffer.alloc(Math.floor(raw.length/2/rate)*2)
+  for(let k=0;k<audio.length/2;k++)audio.writeInt16LE(raw.readInt16LE(2*Math.floor(k*rate)),2*k)
+  const start=s.cursor||now()+1800,end=start+Math.ceil(audio.length/48)
+  s.start??=start
+  s.queue.push({id:s.id+'-'+start,start,end,chapter:0,role,text,audio,mouth:envelope(audio),opening:true})
+  s.history.push((role?'Charlie: ':'Joe: ')+text)
+  s.cursor=end+330
+ }
+ if(opening.length)s.status='live'
+ console.log('Episode 1: opening queued',opening.length)
+
  while(!s.abort.signal.aborted){
   const current=now()
   
   s.queue=s.queue.filter(q=>q.end>current-3000)
-  if(s.cursor>current+32000||s.finished){await wait(400);continue}
+  if(s.cursor>current+32000&&round.length){await wait(400);continue}
   try{
    const elapsed=s.start?Math.max(0,s.cursor-s.start):0
    const chapter=Math.floor(elapsed/300000)%chapters.length
-   if(!round.length)round=await write(s,chapter,false)
+   if(!round.length){round=await write(s,chapter,false);if(s.cursor>now()+32000)continue}
    const pair=await Promise.all(round.slice(0,2).map((text,i)=>voice(s,text,i)))
    if(s.abort.signal.aborted)break
    for(const [role,audio] of pair.entries()){
@@ -53,17 +73,25 @@ async function produce(s){
     s.queue.push({id:s.id+'-'+start,start,end,chapter,role,text,audio,mouth:envelope(audio)})
     s.cursor=end+330
    }
-   s.status='live';errors=0
+   s.status='live';s.issue=null;errors=0
   }catch(e){
    if(s.abort.signal.aborted)return
-   if(++errors>=3||/HTTP 40[13]/.test(e.message)){stop(s,'unavailable');if(/HTTP 40[13]/.test(e.message))enabled=false;return}
+   const code=e.message.match(/^Grok HTTP (\d+)$/)?.[1]||(['Invalid audio','Invalid script'].includes(e.message)?e.message:e.name==='TimeoutError'?'timeout':e.name==='SyntaxError'?'invalid JSON':'request failed')
+   s.issue=s.phase+' '+code
+   console.error('Episode 1:',s.issue)
+   if(++errors>=3||['400','401','402','403','404'].includes(code)){
+    if(['400','401','402','403','404'].includes(code))enabled=false
+    while(!s.abort.signal.aborted&&now()<s.cursor)await wait(250)
+    if(!s.abort.signal.aborted)stop(s,'unavailable')
+    return
+   }
    await wait(1600*errors)
   }
  }
 }
 function begin(){
  show={id:now(),status:'preparing',start:null,cursor:0,queue:[],history:[],abort:new AbortController()}
- produce(show)
+ const current=show;produce(current).catch(()=>{console.error("Episode 1: opening asset or server failure");stop(current,"unavailable")})
 }
 http.createServer((req,res)=>{
  res.setHeader('Cache-Control','no-store')
@@ -79,7 +107,7 @@ http.createServer((req,res)=>{
  }
  if(req.method!=='GET'&&req.method!=='HEAD')return res.writeHead(405).end()
  if(url==='/health')return res.end('ok')
- if(url==='/state')return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({now:now(),status:show?.status||'offline',start:show?.start,topics:chapters.map(c=>c[0]),queue:show?.queue.map(({audio,...meta})=>meta)||[]}))
+ if(url==='/state')return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({now:now(),issue:show?.issue,phase:show?.phase,status:show?.status||'offline',start:show?.start,topics:chapters.map(c=>c[0]),queue:show?.queue.map(({audio,...meta})=>meta)||[]}))
  if(url.startsWith('/line/')){
   const q=show?.queue.find(x=>x.id===url.slice(6))
   if(q)return res.writeHead(200,{'Content-Type':'application/octet-stream'}).end(q.audio)
@@ -92,5 +120,11 @@ http.createServer((req,res)=>{
 }).listen(Number(process.env.PORT||8175),process.env.RENDER?'0.0.0.0':'127.0.0.1')
 
 if(enabled&&process.env.XAI_API_KEY&&process.env.STREAM_ADMIN)begin()
-setInterval(()=>{if(enabled&&show?.status==='unavailable')begin()},60000).unref()
+setInterval(()=>{if(enabled&&show?.status==='unavailable')takeOver()},60000).unref()
 
+
+function takeOver(){
+ const history=show.history
+ show={id:now(),status:'preparing',start:null,cursor:0,queue:[],history,abort:new AbortController()}
+ produce(show)
+}

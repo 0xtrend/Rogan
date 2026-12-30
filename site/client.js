@@ -51,7 +51,7 @@ let mouth
 function tick(){
  const t=Date.now()+offset,q=state.queue.find(x=>x.start<=t&&t<x.end)
  mouth(q,t)
- const title=state.status==='live'&&t>=state.start?'LIVE':state.status==='live'?'STARTING':state.status.toUpperCase()
+ const title=q?.opening?'RECORDED INTRO':state.status==='live'&&!state.queue.some(x=>x.end>t)?'BUFFERING':state.status==='live'&&t>=state.start?'LIVE':state.status==='live'?'STARTING':state.status.toUpperCase()
  $('state').textContent=title+'  /  EPISODE 1  /  AI PARODY'+(q?'  /  '+state.topics[q.chapter].toUpperCase():'')
  if(!q){$('captions').hidden=true;if(!state.queue.length&&angle!==2)frame(2);return}
  if(active!==q.id){
