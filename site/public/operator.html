@@ -1,0 +1,14 @@
+<!doctype html><meta charset=utf-8><title>Show control</title>
+<style>body{background:#121212;color:white;font:18px system-ui;margin:10vh auto;max-width:520px}button,input{padding:14px;border:0;border-radius:6px;margin:6px}button{background:coral;cursor:pointer}</style>
+<h1>Show control</h1><p id="state"></p><p>Continuous show, even without viewers. Set AUTO_LIVE=false to prevent restarts. Starting uses paid Grok text and speech. The audience hears the generated dialogue without human review.</p>
+<input type=password id="secret" placeholder="STREAM_ADMIN" autocomplete=off>
+<button id="start">Start 24/7</button><button id="stop">Stop</button><p id="msg"></p><a style="color:white" href="/">View stream</a>
+<script>
+for(const action of ['start','stop'])document.getElementById(action).onclick=async()=>{
+ if(action==='start'&&!confirm('Start continuous paid generation for all viewers?'))return
+ const r=await fetch('/'+action,{method:'POST',headers:{Authorization:'Bearer '+document.getElementById('secret').value}})
+ document.getElementById('msg').textContent=(await r.text())||'Access denied'
+}
+async function update(){document.getElementById('state').textContent=(await(await fetch('/state')).json()).status}
+update();setInterval(update,3000)
+</script>

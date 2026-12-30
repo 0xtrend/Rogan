@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: jre-parody
+    runtime: node
+    numInstances: 1
+    plan: starter
+    buildCommand: node --check server.cjs
+    startCommand: node server.cjs
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22.20.0"
+      - key: STREAM_ADMIN
+        generateValue: true
+      - key: XAI_API_KEY
+        sync: false
+      - key: AUTO_LIVE
+        value: "false"

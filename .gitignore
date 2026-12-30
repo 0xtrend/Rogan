@@ -1,0 +1,10 @@
+# secrets
+*.env
+.env*
+!.env.example
+*-private*
+
+# local noise
+node_modules/
+*.log
+removed-packages.txt

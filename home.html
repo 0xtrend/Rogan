@@ -1,0 +1,53 @@
+<style>
+*{box-sizing:border-box}body{overflow:hidden}#home{position:fixed;inset:0;z-index:10;background:#100e0d;color:#fff7e9;display:grid;grid-template-rows:auto minmax(0,1fr) auto;font-family:Arial,sans-serif;overflow:auto}
+#home[hidden],body:not(.air) #tools,.air nav,.air details,.air #show,.air #stop,.air #badge strong{display:none!important}
+#home header,#home footer,.brand,.links,.feature,.actions,#home a,#home button{display:flex;align-items:center}
+#home header,#home footer{justify-content:space-between;padding:0 4vw}
+#home header{height:clamp(62px,8vh,88px);border-bottom:1px solid #392821}
+.brand{font:900 25px Impact,'Arial Black',sans-serif;letter-spacing:-.6px;gap:12px}
+.brand span,.meta{font:bold 12px 'Courier New',monospace;letter-spacing:2px;color:#ff794c}
+.brand span{border:1px solid #b24422;border-radius:4px;padding:5px 7px;transform:rotate(-4deg)}
+#home a,#home button{color:inherit;text-decoration:none;font:700 14px Arial;gap:10px;justify-content:center;transition:.18s}
+#home a:hover,#home button:hover{color:#ff8456;background:transparent}
+.links{gap:26px}.links a{border-left:1px solid #ffffff36;padding-left:28px}
+#cover{background:linear-gradient(0deg,#100e0d 0%,transparent 15%),url(HEROURL) 50% 12%/cover no-repeat;min-height:290px}
+#home footer{gap:26px;padding-block:clamp(20px,3.8vh,54px);background:#100e0d}
+.feature{gap:22px}.portrait{width:clamp(76px,7vw,114px);aspect-ratio:1;border-radius:50%;background:url(GUESTURL) center 22%/280% auto;border:2px solid #664033}
+#home h1{font:normal clamp(32px,3.3vw,60px)/1.07 Impact,'Arial Black',sans-serif;letter-spacing:-.5px;margin:6px 0;text-transform:uppercase}
+#home p{margin:0;color:#d0c3b9;font-size:15px}.actions{gap:14px}
+#home .primary{background:#ff6538;color:#190f0c;padding:19px 28px;border-radius:8px;font-size:16px}
+#home .primary:hover{background:#ff9067;color:black}
+#home .secondary{border-radius:8px;border:1px solid #68584e;padding:18px}
+#home svg,#tools svg{width:19px;height:19px;fill:currentColor}
+#home .brand svg{color:#ff6538;width:33px;height:35px}
+#tools{position:fixed;right:18px;top:15px;display:flex;gap:6px;z-index:6;transition:opacity .25s}
+#tools button,#backHome{background:#141315de;font-weight:bold}
+#backHome{position:fixed;bottom:18px;left:15px}
+.air #backHome,.air.hide #tools{display:none}
+.air.hide{cursor:none}
+.air #badge{background:#110d0ce0;padding:9px 14px;border-radius:6px}
+.air #badge b{color:#fff}.air #badge b:before{content:'● ';color:#ff5834}
+.air #sub{bottom:5%;width:min(780px,90vw);border:0;background:#100c0ad9;font-size:clamp(17px,1.55vw,32px);border-radius:8px}
+.air #sub b{font-size:clamp(11px,.85vw,18px)}
+@media(max-width:850px){.portrait,.links span{display:none}#home footer{gap:16px}.actions{flex-direction:column;align-items:stretch}#home .primary,#home .secondary{padding:14px 18px}.links{gap:6px}.links a{padding-left:14px}}
+@media(max-width:650px){#home{grid-template-rows:auto 1fr auto}#home footer{align-items:flex-start;flex-direction:column;padding:22px 6vw 36px}#home h1{font-size:36px}.actions{width:100%;flex-direction:row}.actions button{flex:1}.brand{font-size:20px;gap:7px}.brand span{font-size:9px}#home .links button{font-size:12px;padding:5px}#cover{background-position:66% top}.air #badge{top:8px;left:6px}.air #badge b{font-size:9px}#tools{right:6px;top:48px}#backHome{bottom:130px}}
+</style>
+<main id="home">
+<header><div class="brand"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><path d="M2 14v4m5-9v14m6-20v26m6-23v20m6-16v12m5-8v4"/></svg>JRE <span>PARODY</span></div>
+<div class="links"><button id="explore">3D Studio ↗</button><a href="https://x.com/Joeroganpcast" target="_blank" rel="noopener noreferrer" aria-label="Follow @Joeroganpcast on X"><svg viewBox="0 0 24 24"><path d="M18.9 2H22l-7.5 8.6L23.3 22h-6.9L11 14.9 4.8 22H1.6l7.9-9.1L1 2h7.1l4.8 6.4zM17.5 20h1.9L7 3.9H5z"/></svg><span>@Joeroganpcast</span></a></div></header>
+<div id="cover" role="img" aria-label="Our cartoon Joe at the studio microphone beneath the neon Joe Rogan Experience parody sign"></div>
+<footer><div class="feature"><div class="portrait"></div><div><div class="meta">EPISODE 01 &nbsp; / &nbsp; AI PARODY</div><h1>The Sauna Debate</h1><p>Joe Rogan &amp; Charlie Kirk · Fictional comedy</p></div></div>
+<div class="actions"><button id="watch" class="primary"><svg viewBox="0 0 24 24"><path d="M5 2v20l17-10z"/></svg>Watch episode</button><button class="secondary" id="stream" title="Fullscreen automatic playback on repeat"><svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>Stream mode</button></div></footer>
+</main>
+<button id="backHome">← Home</button>
+<div id="tools"><button id="homeBtn">← Home</button><button id="hold">Pause</button><button id="full">Fullscreen</button></div>
+<dialog id="hour">
+<button id="dismiss" style="float:right">Close</button><b>LIVE AI PARODY · 60 MIN</b>
+<h2>The Sauna Debate</h2>
+<p>Castor and Sirius improvise in five-minute chapters. Speaker cuts and captions run automatically. Fullscreen opens on start.</p>
+<details id="plan" style="position:static;background:#252124;margin-bottom:12px"><summary>Show the 12 chapters</summary><ol id="chapters"></ol></details>
+<p id="gate">Checking xAI status…</p>
+<label id="secret" hidden>Session key<input type="password" id="liveKey" autocomplete="off"></label>
+<label style="display:block;margin-bottom:15px"><input style="display:inline;width:auto;margin-right:8px" type="checkbox" id="allowHour">Enable paid xAI calls for this hour only</label><button id="begin" hidden style="background:#ff6939;color:black">Start live hour ↗</button>
+<button id="rehearse">Preview offline</button>
+</dialog>

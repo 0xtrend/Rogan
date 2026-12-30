@@ -1,0 +1,6 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert/strict')
+let t=0,busy=false,count=0,roles=[],topics=new Set(),el={},shots=[]
+const ctx={currentTime:0,resume:async()=>{},decodeAudioData:async()=>({duration:7.25}),createBufferSource:()=>({connect(){},playbackRate:{},start(at){assert(!busy);busy=true;count++;setImmediate(()=>{ctx.currentTime=at+this.buffer.duration/this.playbackRate.value;busy=false;this.onended()})}})}
+const env={ctx,AbortController,atob,TextDecoderStream,guard:null,session:null,source:null,play:true,chapters:require('./topics.json'),setInterval,clearInterval,setTimeout:(fn,ms)=>setImmediate(()=>{if(!busy&&count>480)ctx.currentTime+=.15;fn()}),clearTimeout,hideTimer:null,document:{body:{classList:{remove(){}}}},go:i=>shots.push(i),cast:()=>['castor','sirius'],$:k=>el[k]??={querySelector(){return this}},fetch:async(url,{body})=>{topics.add(JSON.parse(body).chapter);return new Response((JSON.stringify([{sound:'YQ==',text:'Joe'},{sound:'YQ==',text:'Charlie'}])+'\n').repeat(4))}}
+const code=fs.readFileSync('view.js','utf8').split('async function liveHour(key){')[1]
+vm.runInNewContext('async function liveHour(key){'+code+';liveHour("mock")',env).then(()=>{console.log(count,ctx.currentTime,topics.size,el.badge.textContent);assert.equal(topics.size,12);assert(ctx.currentTime>=3600);assert(shots.every(i=>[0,1,2].includes(i)))})

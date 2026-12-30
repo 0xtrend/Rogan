@@ -1,0 +1,5 @@
+const fs=require('fs')
+let s=fs.readFileSync('site/server.cjs','utf8').replace("const limit=3600000","const envelope=require('./envelope.cjs')").replace('role,text,audio})','role,text,audio,mouth:envelope(audio)})').replace("const files={","const files={'/banner.png':'banner.png',")
+fs.writeFileSync('site/server.cjs',s)
+let c=fs.readFileSync('site/client.js','utf8').replace('function tick(){',"let mouth\nfunction tick(){").replace(" const title=state.status"," mouth(q,t)\n const title=state.status").replace('s.add(g.scene);','s.add(g.scene);mouth=rig(g.scene);')
+fs.writeFileSync('site/client.js',"import {rig} from './mouth.js'\n"+c)

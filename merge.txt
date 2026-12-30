@@ -1,0 +1,8 @@
+let base=j.animations[0]
+for(let clip of j.animations.slice(1)){
+ let offset=base.samplers.length
+ base.samplers.push(...clip.samplers)
+ for(let channel of clip.channels){channel.sampler+=offset;base.channels.push(channel)}
+}
+base.name='Interview'
+j.animations=[base]
