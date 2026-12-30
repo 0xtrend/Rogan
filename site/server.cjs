@@ -45,22 +45,8 @@ async function voice(s,text,role){
 async function produce(s){
  const lines=[]
  let writing=false,fatal=false,writeErrors=0,voiceErrors=0,retryAt=0
- const opening=s.history.length?[]:require('./demo.json')
- for(const [i,text] of opening.entries()){
-  const role=i%2
-  const wav=fs.readFileSync(path.join(__dirname,'demo','line'+i+'.wav'))
-  const rate=wav.readUInt32LE(24)*(role?.96:.73)/24000
-  const raw=wav.subarray(wav.indexOf('data')+8)
-  const audio=Buffer.alloc(Math.floor(raw.length/2/rate)*2)
-  for(let k=0;k<audio.length/2;k++)audio.writeInt16LE(raw.readInt16LE(2*Math.floor(k*rate)),2*k)
-  const start=s.cursor||now()+1800,end=start+Math.ceil(audio.length/48)
-  s.start??=start
-  s.queue.push({id:s.id+'-'+start,start,end,chapter:0,role,text,audio,mouth:envelope(audio),opening:true})
-  s.history.push((role?'Charlie: ':'Joe: ')+text)
-  s.cursor=end+330
- }
- if(opening.length)s.status='live'
- console.log('Episode 1: opening queued',opening.length)
+ // The scripted opening uses the same Grok voices as the rest of the show.
+ if(!s.history.length)require('./demo.json').forEach((text,i)=>lines.push({text,role:i%2,chapter:0}))
 
  function report(e,step){
   const code=e.message?.match(/^Grok HTTP (\d+)$/)?.[1]||(['Invalid audio','Invalid script'].includes(e.message)?e.message:e.name==='TimeoutError'?'timeout':e.name==='SyntaxError'?'invalid JSON':'request failed')
